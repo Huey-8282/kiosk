@@ -10,7 +10,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
   html,body{height:100%;background:#1b1b1b;overflow:hidden;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--text)}
-  #stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center center;background:var(--bg);overflow:hidden}
+  #stage{position:fixed;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center center;background:var(--bg);overflow:hidden}
   button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:none;text-align:inherit}
   .screen{position:absolute;inset:0;display:none;flex-direction:column}
   .screen.on{display:flex}
@@ -668,8 +668,13 @@ const $ = id => document.getElementById(id);
 
 /* 화면 크기 맞추기 */
 const stage = $('stage');
-function fit(){ scale = Math.min(innerWidth/1080, innerHeight/1920); stage.style.transform = `translate(-50%,-50%) scale(${scale})`; }
-addEventListener('resize', fit); fit();
+function fit(){
+  const vv = window.visualViewport, w = vv ? vv.width : document.documentElement.clientWidth, h = vv ? vv.height : document.documentElement.clientHeight;
+  scale = Math.min(w/1080, h/1920); stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('load', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit();
 
 /* 누른 곳 표시 (녹화용, 주소 뒤에 ?touch=0 이면 꺼짐) */
 const SHOW_TAP = new URLSearchParams(location.search).get('touch') !== '0';
